@@ -1,14 +1,14 @@
 import multer from "multer";
 
 const storage = multer.diskStorage({
-    destination: function(req, file, cd){
+    destination: function (req, file, cd) {
         cd(null, "./public/temp")
     },
-    filename: function(req, file, cd){
+    filename: function (req, file, cd) {
         cd(null, file.originalname)
     }
 })
 
- export const upload = multer({
+export const upload = multer({
     storage,
 })
