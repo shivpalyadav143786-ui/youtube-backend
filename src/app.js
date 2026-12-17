@@ -13,4 +13,11 @@ app.use(express.urlencoded({extended: true, limit:"16kb"}))
 app.use(express.static('public'))
 app.use(cookieparser())
 
-export { app }
+
+// routes import
+import userRoutes from './routes/user.routes.js'
+
+//routes declaration 
+app.use("/api/v1/users", userRoutes)
+
+export {app}
