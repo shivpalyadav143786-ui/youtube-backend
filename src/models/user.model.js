@@ -58,7 +58,7 @@ userSchema.pre("save", async function (next) //ye async function me likhna pahta
 
 {
     if (!this.isModified("password")) return next();//ye check kar raha hai ki passwoerd me koi changes hua hai ya nahi agar nahi hua to next() kar do aur change huaa hai to niche vala code run kar do jo pass ko encrypt kar dega 
-    this.password = bcrypt.hash(this.password, 10)
+    this.password = await bcrypt.hash(this.password, 10)
     next()
 })
 
