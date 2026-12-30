@@ -52,14 +52,14 @@ const userSchema = new Schema(
         timestamps: true
     })
 
-userSchema.pre("save", async function (next) //ye async function me likhna pahta hai qki esko encryp hone me thoda time lagta hai.
+userSchema.pre("save", async function () //ye async function me likhna pahta hai qki esko encryp hone me thoda time lagta hai.
 
 // ye pre hooks koi kaam hone se pahle ye vala code run kara sakte hai exjample: data save hone se pahle use encrypt karna .
 
 {
     if (!this.isModified("password")) return next();//ye check kar raha hai ki passwoerd me koi changes hua hai ya nahi agar nahi hua to next() kar do aur change huaa hai to niche vala code run kar do jo pass ko encrypt kar dega 
     this.password = await bcrypt.hash(this.password, 10)
-    next()
+
 })
 
 userSchema.methods.isPasswordCorrect = async function (password) {
@@ -67,7 +67,7 @@ userSchema.methods.isPasswordCorrect = async function (password) {
 }
 
 userSchema.methods.generateAccessToken = function () {
-    jwt.sign(
+    return jwt.sign(
         {
             id: this._id,
             email: this.email,
@@ -81,7 +81,7 @@ userSchema.methods.generateAccessToken = function () {
     )
 }
 userSchema.methods.generateRefreshToken = function () {
-    jwt.sign(
+    return jwt.sign(
         {
             id: this._id,
         },

@@ -1,17 +1,17 @@
 import { asyancHandler } from "../utils/asyncHandler.js";
 import {ApiError} from "../utils/ApiError.js";
 import { User } from "../models/user.model.js";
-import { uploadfile } from "../utils/cloudinory.js";
-import {ApiResponse} from "../utils/ApiResponse.js"
+import { cloudinary, uploadfile } from "../utils/cloudinory.js";
+import {ApiResponse} from "../utils/ApiResponse.js";
 const registerUser = asyancHandler(async (req, res) => {
     // get user details from frontend
     
     console.log("Body:", req.body);
-   const { fullName, email, username, password } = req.body
+   const { fullname, email, username, password } = req.body
    console.log("email:",email);
  // validation - not null 
   if (
-    !fullName?.trim() ||
+    !fullname?.trim() ||
     !email?.trim() ||
     !username?.trim() ||
     !password?.trim()
@@ -19,15 +19,23 @@ const registerUser = asyancHandler(async (req, res) => {
     throw new ApiError(400, "All fields are required");
 }
  // check if already exists: username, email
-const exisedUser = User.findOne({
+const exisedUser =  await User.findOne({
     $or: [{username} ,{email}]
 })
 if(exisedUser){
     throw new ApiError(409, "User with email or username already exists");
 }
  // check for imsges, check for avatar 
-  const avatarLocalPath = req.files?.avatar[0]?.path;
-  const coverimglocalpath = req.files?.coverimg[0]?.path;
+ //  console.log(req.files);
+  const avatarLocalPath = req.files?.avatar?.[0]?.path;
+
+  let coverimglocalpath;
+  if (req.files && Array.isArray(req.files.coverimg)&& req.files.coverimg.length > 0){
+    coverimglocalpath = req.files.coverimg[0].path
+  }
+ // const coverimglocalpath = req.files?.coverimg?.[0]?.path;
+//console.log("Avatar:", avatarLocalPath);
+// console.log("Cover Image:", coverimglocalpath);
 
   if(!avatarLocalPath){
     throw new ApiError(400, "Avatar file is required")
@@ -40,10 +48,11 @@ if(!avatar){
 }
   // create user object - create entry in db
   const user = await User.create({
-    fullName,
+    fullname,
     avatar: avatar.url,
     coverimg: coverimg?.url || "",
     email,
+    password,
     username: username.toLowerCase()
   })
     // remove password and refresh token field from response
